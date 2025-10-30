@@ -22,6 +22,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
 
   final TextEditingController _phoneController = TextEditingController();
@@ -40,7 +41,7 @@ class _SignUpPageState extends State<SignUpPage> {
         return _emailController.text.contains('@') &&
             _emailController.text.contains('.');
       case 3:
-        return _passwordController.text.length >= 6;
+        return _passwordController.text.length >= 6 && _confirmPasswordController.text == _passwordController.text;
       case 4:
         return _phoneController.text.trim().length >= 7;
       case 5:
@@ -185,7 +186,7 @@ class _SignUpPageState extends State<SignUpPage> {
                         },
                         child: Text(
                           _currentStep < stepsCount - 2
-                              ? 'Next'
+                              ? 'ηext'
                               : (_currentStep == stepsCount - 2 ? 'Finish' : 'Done'),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
@@ -225,9 +226,24 @@ class _SignUpPageState extends State<SignUpPage> {
                   children: [
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
-                      height: 8,
+                      height: 4,
                       decoration: BoxDecoration(
-                        color: isActive || isCompleted ? Colors.white : Colors.white24,
+                        gradient: (isActive || isCompleted)
+                            ? const LinearGradient(
+                                colors: [
+                                  Color(0xFF2995EF),
+                                  Color(0xFF8456F6),
+                                  Color(0xFFEB0EFC)
+                                ],
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                              )
+                            : const LinearGradient(
+                                colors: [
+                                  Colors.white24,
+                                  Colors.white24,
+                                ],
+                              ),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -252,10 +268,9 @@ class _SignUpPageState extends State<SignUpPage> {
   Widget _step1NameGender() {
     return _stepCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Step 1 of 6', style: TextStyle(color: Colors.white70)),
-          const SizedBox(height: 8),
           Text('Your name', style: _titleStyle()),
           const SizedBox(height: 16),
           Row(
@@ -285,10 +300,9 @@ class _SignUpPageState extends State<SignUpPage> {
     ];
     return _stepCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Step 2 of 6', style: TextStyle(color: Colors.white70)),
-          const SizedBox(height: 8),
           Text('Birthday', style: _titleStyle()),
           const SizedBox(height: 16),
           Row(
@@ -329,10 +343,9 @@ class _SignUpPageState extends State<SignUpPage> {
   Widget _step3Email() {
     return _stepCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Step 3 of 6', style: TextStyle(color: Colors.white70)),
-          const SizedBox(height: 8),
           Text('Email address', style: _titleStyle()),
           const SizedBox(height: 16),
           _buildTextField(_emailController, 'Email', keyboardType: TextInputType.emailAddress),
@@ -344,15 +357,27 @@ class _SignUpPageState extends State<SignUpPage> {
   Widget _step4Password() {
     return _stepCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Step 4 of 6', style: TextStyle(color: Colors.white70)),
-          const SizedBox(height: 8),
           Text('Password', style: _titleStyle()),
           const SizedBox(height: 16),
           _buildTextField(
             _passwordController,
             'Password (min 6 chars)',
+            obscure: _obscurePassword,
+            suffix: IconButton(
+              icon: Icon(
+                _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                color: Colors.white70,
+              ),
+              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildTextField(
+            _confirmPasswordController,
+            'Confirm Password',
             obscure: _obscurePassword,
             suffix: IconButton(
               icon: Icon(
@@ -383,10 +408,9 @@ class _SignUpPageState extends State<SignUpPage> {
       builder: (context, setStateInner) {
         return _stepCard(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('Step 5 of 6', style: TextStyle(color: Colors.white70)),
-              const SizedBox(height: 8),
               Text('Phone number', style: _titleStyle()),
               const SizedBox(height: 16),
 
@@ -420,6 +444,9 @@ class _SignUpPageState extends State<SignUpPage> {
                 _phoneController,
                 'Enter phone number (without country code)',
                 keyboardType: TextInputType.phone,
+                onChanged: (value) {
+                  setState(() {});
+                }
               ),
               const SizedBox(height: 12),
 
@@ -438,10 +465,9 @@ class _SignUpPageState extends State<SignUpPage> {
   Widget _step6Username() {
     return _stepCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Step 6 of 6', style: TextStyle(color: Colors.white70)),
-          const SizedBox(height: 8),
           Text('Pick a username', style: _titleStyle()),
           const SizedBox(height: 16),
           _buildTextField(_usernameController, 'Username'),
@@ -502,7 +528,7 @@ class _SignUpPageState extends State<SignUpPage> {
   TextStyle _labelStyle() => const TextStyle(color: Colors.white70);
 
   Widget _buildTextField(TextEditingController controller, String hint,
-      {bool obscure = false, Widget? suffix, TextInputType? keyboardType}) {
+      {bool obscure = false, Widget? suffix, TextInputType? keyboardType, void Function(String)? onChanged,}) {
     return TextField(
       controller: controller,
       obscureText: obscure,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'signup.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -164,7 +165,9 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(height: 20),
 
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => const SignUpPage()));
+                        },
                         child: const Text(
                           "Don't have an account? Register",
                           style: TextStyle(color: Colors.white70),
